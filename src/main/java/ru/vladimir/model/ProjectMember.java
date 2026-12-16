@@ -15,6 +15,7 @@ import jakarta.persistence.UniqueConstraint;
 
 import org.hibernate.annotations.ColumnDefault;
 
+/** Членство пользователя в проекте с отдельной ролью и состоянием. */
 @Entity
 @Table(name = "project_members", uniqueConstraints = @UniqueConstraint(columnNames = {"project_id", "user_id"}))
 public class ProjectMember implements HasId {
@@ -44,51 +45,63 @@ public class ProjectMember implements HasId {
     @ColumnDefault("'ACTIVE'")
     private MembershipStatus status = MembershipStatus.ACTIVE;
 
+    /** Возвращает идентификатор записи. */
     @Override
     public Long getId() {
         return id;
     }
 
+    /** Устанавливает идентификатор записи. */
     public void setId(Long id) {
         this.id = id;
     }
 
+    /** Возвращает проект. */
     public Project getProject() {
         return project;
     }
 
+    /** Устанавливает проект. */
     public void setProject(Project project) {
         this.project = project;
     }
 
+    /** Возвращает учётную запись. */
     public User getUser() {
         return user;
     }
 
+    /** Устанавливает учётную запись. */
     public void setUser(User user) {
         this.user = user;
     }
 
+    /** Возвращает роль. */
     public ProjectRole getRole() {
         return role;
     }
 
+    /** Устанавливает роль. */
     public void setRole(ProjectRole role) {
         this.role = role;
     }
 
+    /** Возвращает время добавления участника. */
     public Instant getJoinedAt() {
         return joinedAt;
     }
 
+    /** Устанавливает время добавления участника. */
     public void setJoinedAt(Instant joinedAt) {
         this.joinedAt = joinedAt;
     }
 
+    /** Возвращает состояние. */
     public MembershipStatus getStatus() {
         return status;
     }
 
+    /** Устанавливает состояние. */
     public void setStatus(MembershipStatus status) {
         this.status = status;
     }

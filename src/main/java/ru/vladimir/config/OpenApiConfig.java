@@ -11,8 +11,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import ru.vladimir.dto.UserRequest;
 
+/** Описание безопасного формата данных пользователя в OpenAPI. */
 @Configuration
 public class OpenApiConfig {
+    /** Подменяет схемы запросов пользователей, чтобы API принимал пароль вместо его хеша. */
     @Bean
     public OpenApiCustomizer userRequestSchema() {
         return openApi -> {

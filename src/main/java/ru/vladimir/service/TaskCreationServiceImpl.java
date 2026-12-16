@@ -13,6 +13,7 @@ import ru.vladimir.repository.ProjectRepository;
 import ru.vladimir.repository.TaskRepository;
 import ru.vladimir.repository.UserRepository;
 
+/** Сохранение задачи и первого комментария; используется в проверке транзакций. */
 @Service
 public class TaskCreationServiceImpl implements TaskCreationService {
     private final ProjectRepository projectRepository;
@@ -20,6 +21,7 @@ public class TaskCreationServiceImpl implements TaskCreationService {
     private final TaskRepository taskRepository;
     private final CommentRepository commentRepository;
 
+    /** Получает зависимости, которые Spring передаёт при создании объекта. */
     public TaskCreationServiceImpl(ProjectRepository projectRepository, UserRepository userRepository,
             TaskRepository taskRepository, CommentRepository commentRepository) {
         this.projectRepository = projectRepository;
@@ -28,6 +30,7 @@ public class TaskCreationServiceImpl implements TaskCreationService {
         this.commentRepository = commentRepository;
     }
 
+    /** Сохраняет задачу и первый комментарий в одной транзакции. */
     @Override
     @Transactional
     public Task createTaskWithComment(Long projectId, String title, Long authorId, String commentText) {

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Состояние отчёта</title>
+    <th:block th:replace="~{fragments :: styles}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navigation('reports')}"></header>
+<main class="container page-shell py-4 py-lg-5">
+    <nav aria-label="Хлебные крошки"><ol class="breadcrumb">
+        <li class="breadcrumb-item"><a th:href="@{/admin/reports}">Отчёты</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Состояние</li>
+    </ol></nav>
+    <h1 class="page-title mb-4" th:text="|Отчёт ${report.id}|"></h1>
+    <section class="card card-body form-card">
+        <div th:if="${report.status.name() == 'CREATED'}">
+            <span class="badge rounded-pill status-badge status-CREATED mb-3">Формируется</span>
+            <h2 class="section-title mb-2">Собираем данные для отчёта</h2>
+            <p class="text-secondary mb-4">Отчёт ещё формируется. Обновите состояние через несколько секунд.</p>
+        </div>
+        <div th:if="${report.status.name() == 'ERROR'}">
+            <span class="badge rounded-pill status-badge status-ERROR mb-3">Ошибка</span>
+            <p class="text-secondary mb-4">Формирование отчёта прервано или завершилось ошибкой. Можно создать новый отчёт.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" th:href="@{/admin/reports/{id}(id=${report.id})}">Обновить состояние</a>
+            <a class="btn btn-outline-secondary" th:href="@{/admin/reports}">Вернуться к отчётам</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

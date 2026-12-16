@@ -14,14 +14,17 @@ import ru.vladimir.model.Project;
 import ru.vladimir.model.ProjectStatus;
 import ru.vladimir.model.Task;
 
+/** Поиск проектов и задач с построением запросов через Criteria API. */
 @Repository
 public class SearchRepositoryImpl implements SearchRepository {
     private final EntityManager entityManager;
 
+    /** Получает зависимости, которые Spring передаёт при создании объекта. */
     public SearchRepositoryImpl(EntityManager entityManager) {
         this.entityManager = entityManager;
     }
 
+    /** Находит неудалённые проекты указанного статуса. */
     @Override
     public List<Project> findAllByStatusAndDeletedAtIsNull(ProjectStatus status) {
         CriteriaBuilder builder = entityManager.getCriteriaBuilder();
@@ -35,6 +38,7 @@ public class SearchRepositoryImpl implements SearchRepository {
         return entityManager.createQuery(query).getResultList();
     }
 
+    /** Находит задачи проектов с указанным названием без удалённых проектов. */
     @Override
     public List<Task> findByProjectName(String projectName) {
         CriteriaBuilder builder = entityManager.getCriteriaBuilder();
@@ -42,7 +46,8 @@ public class SearchRepositoryImpl implements SearchRepository {
         Root<Task> task = query.from(Task.class);
         Join<Task, Project> project = task.join("project");
 
-        query.select(task).where(builder.equal(project.get("name"), projectName));
+        query.select(task).where(builder.and(
+                builder.equal(project.get("name"), projectName), builder.isNull(project.get("deletedAt"))));
 
         return entityManager.createQuery(query).getResultList();
     }

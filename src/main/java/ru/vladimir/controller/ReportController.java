@@ -14,6 +14,7 @@ import ru.vladimir.model.ReportStatus;
 import ru.vladimir.service.ReportService;
 import tools.jackson.databind.json.JsonMapper;
 
+/** REST API запуска фонового отчёта и получения результата. */
 @RestController
 @RequestMapping("/api/reports")
 public class ReportController {
@@ -21,12 +22,14 @@ public class ReportController {
     private final JsonMapper jsonMapper;
     private final TemplateEngine templateEngine;
 
+    /** Получает зависимости, которые Spring передаёт при создании объекта. */
     public ReportController(ReportService reportService, JsonMapper jsonMapper, TemplateEngine templateEngine) {
         this.reportService = reportService;
         this.jsonMapper = jsonMapper;
         this.templateEngine = templateEngine;
     }
 
+    /** Запускает фоновый отчёт и возвращает HTTP 202 с его ID. */
     @PostMapping
     public ResponseEntity<Long> create() {
         Long id = reportService.createReport();
@@ -34,6 +37,7 @@ public class ReportController {
         return ResponseEntity.accepted().body(id);
     }
 
+    /** Возвращает содержимое отчёта в JSON. */
     @GetMapping(value = "/{id}", produces = "text/html;charset=UTF-8")
     public ResponseEntity<String> getContent(@PathVariable("id") Long id) {
         Report report = reportService.findById(id);

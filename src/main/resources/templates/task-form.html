@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Форма задачи</title>
+    <th:block th:replace="~{fragments :: styles}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navigation('projects')}"></header>
+<main class="container page-shell py-4 py-lg-5">
+    <nav aria-label="Хлебные крошки"><ol class="breadcrumb">
+        <li class="breadcrumb-item"><a th:href="@{/ui/projects}">Все проекты</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/ui/projects/{id}(id=${project.id})}" th:text="${project.name}"></a></li>
+        <li class="breadcrumb-item active" aria-current="page" th:text="${taskId == null ? 'Новая задача' : 'Редактирование задачи'}"></li>
+    </ol></nav>
+    <div class="mb-4">
+        <h1 class="page-title" th:text="${taskId == null ? 'Создание задачи' : 'Редактирование задачи'}"></h1>
+        <p class="page-subtitle">Опишите работу, назначьте исполнителя и укажите срок.</p>
+    </div>
+    <form class="card card-body form-card"
+          th:action="${taskId == null} ? @{/ui/projects/{id}/tasks(id=${project.id})} : @{/ui/projects/{id}/tasks/{taskId}/edit(id=${project.id}, taskId=${taskId})}"
+          th:object="${taskForm}" method="post">
+        <input th:if="${taskId != null}" type="hidden" th:field="*{version}">
+        <ul class="alert alert-danger validation-errors" role="alert" th:if="${#fields.hasErrors('*')}">
+            <li th:each="error : ${#fields.errors('*')}" th:text="${error}"></li>
+        </ul>
+        <p th:if="${conflict}"><a th:href="@{/ui/projects/{id}/tasks/{taskId}/edit(id=${project.id}, taskId=${taskId})}">Обновить данные задачи</a></p>
+        <div class="field">
+            <label class="form-label" for="title">Название</label>
+            <input class="form-control" id="title" type="text" th:field="*{title}" maxlength="255" required>
+        </div>
+        <div class="field">
+            <label class="form-label" for="description">Описание</label>
+            <textarea class="form-control" id="description" th:field="*{description}" rows="4"></textarea>
+        </div>
+        <div class="field">
+            <label class="form-label" for="assigneeId">Исполнитель</label>
+            <select class="form-select" id="assigneeId" th:field="*{assigneeId}">
+                <option value="">Не назначен</option>
+                <option th:each="member : ${members}" th:value="${member.user.id}"
+                        th:text="|${member.user.firstName} ${member.user.lastName} (${member.user.login})|"></option>
+            </select>
+        </div>
+        <div class="row">
+            <div class="col-sm-6 field">
+                <label class="form-label" for="dueDate">Срок</label>
+                <input class="form-control" id="dueDate" type="date" th:field="*{dueDate}">
+            </div>
+            <div class="col-sm-6 field">
+                <label class="form-label" for="priority">Приоритет</label>
+                <select class="form-select" id="priority" th:field="*{priority}" required>
+                    <option th:each="priority : ${priorities}" th:value="${priority}" th:text="${priority.displayName}"></option>
+                </select>
+            </div>
+        </div>
+        <div class="field" th:if="${taskId != null}">
+            <label class="form-label" for="status">Статус</label>
+            <select class="form-select" id="status" th:field="*{status}" required>
+                <option th:each="status : ${statuses}" th:value="${status}" th:text="${status.displayName}"></option>
+            </select>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            <button class="btn btn-primary" type="submit">Сохранить задачу</button>
+            <a class="btn btn-outline-secondary" th:href="@{/ui/projects/{id}(id=${project.id})}">Вернуться к проекту</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

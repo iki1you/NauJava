@@ -9,6 +9,11 @@ Table users {
   password_hash varchar(255) [not null]
   first_name varchar(100) [not null]
   last_name varchar(100) [not null]
+  role varchar(20) [not null, default: 'USER']
+
+  checks {
+    `role IN ('USER', 'ADMIN')`
+  }
 
   Note: 'Пользователи системы. Вход по логину.'
 }
@@ -41,14 +46,14 @@ Table user_departments {
   Note: '''
     Участие пользователя в отделе.
     Пользователь может состоять в нескольких отделах.
-    Бизнес-правило: каждый пользователь должен иметь
-    хотя бы одно активное участие в отделе.
-    Основной отдел не выделяется.
+    Сущности отделов сохранены из практических работ.
+    Участие в отделе не требуется для регистрации и работы с проектами.
   '''
 }
 
 Table projects {
   id bigint [pk, increment, not null]
+  version bigint [not null, default: 0]
   name varchar(255) [not null]
   description text [null]
   status varchar(20) [not null, default: 'NEW']
@@ -91,6 +96,7 @@ Table project_members {
 
 Table tasks {
   id bigint [pk, increment, not null]
+  version bigint [not null, default: 0]
   project_id bigint [not null]
   assignee_id bigint [null]
   title varchar(255) [not null]
@@ -124,6 +130,23 @@ Table comments {
   Note: '''
     Комментарии пользователей к задачам.
     updated_at заполняется при редактировании.
+  '''
+}
+
+Table reports {
+  id bigint [pk, increment, not null]
+  status varchar(20) [not null, default: 'CREATED']
+  content text [null]
+
+  checks {
+    `status IN ('CREATED', 'COMPLETED', 'ERROR')`
+  }
+
+  Note: '''
+    Общие отчёты администратора.
+    content содержит JSON с числом пользователей, списком проектов
+    и временем выполнения частей отчёта. HTML строится при просмотре.
+    Прерванные перезапуском отчёты получают статус ERROR.
   '''
 }
 

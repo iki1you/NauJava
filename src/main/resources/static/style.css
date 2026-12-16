@@ -1,0 +1,94 @@
+/* Bootstrap задаёт базовые компоненты, здесь находятся стили приложения. */
+:root {
+    scroll-behavior: auto;
+    --bs-primary: #315bef;
+    --bs-primary-rgb: 49, 91, 239;
+    --bs-link-color: #315bef;
+    --bs-link-hover-color: #2247cd;
+    --bs-body-color: #263248;
+    --bs-body-bg: #f5f7fb;
+    --bs-border-color: #e1e6ef;
+    --bs-border-radius: .65rem;
+}
+
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: .9375rem; }
+a { text-underline-offset: 3px; }
+h1, h2, h3 { overflow-wrap: anywhere; }
+.page-shell { max-width: 1200px; }
+.page-title { font-size: 1.9rem; font-weight: 650; margin: 0; }
+.page-subtitle { color: #748095; margin: .5rem 0 0; }
+.section-title { font-size: 1.08rem; font-weight: 650; margin: 0; }
+.app-header { background: white; border-bottom: 1px solid var(--bs-border-color); }
+.app-navbar { display: flex; align-items: center; gap: 1.5rem; min-height: 76px; max-width: 1200px; }
+.app-brand { display: inline-flex; gap: .65rem; align-items: center; color: #263248; font-size: 1.05rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.brand-mark { display: inline-grid; place-items: center; width: 36px; height: 36px; background: var(--bs-primary); border-radius: 10px; color: white; font-size: 1.05rem; font-weight: 700; }
+.app-nav { gap: .2rem; }
+.app-nav .nav-link { color: #69758a; padding: .55rem .75rem; border-radius: .5rem; font-size: .875rem; }
+.app-nav .nav-link:hover { background: #f4f6fb; color: #263248; }
+.app-nav .nav-link.active { background: #edf1ff; color: #315bef; font-weight: 600; }
+.account-area { display: flex; align-items: center; gap: .85rem; margin-left: auto; min-width: 0; }
+.account-name { color: #748095; font-size: .85rem; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-area form { margin: 0; }
+.breadcrumb { font-size: .85rem; margin-bottom: 1rem; }
+.breadcrumb a { color: #748095; text-decoration: none; }
+.card { background: white; box-shadow: 0 2px 6px rgba(24, 39, 75, .025); }
+.card-header { background: white; padding: 1.15rem 1.4rem; border-bottom-color: var(--bs-border-color); }
+.card-body { padding: 1.4rem; }
+.form-card { max-width: 800px; }
+.field { margin-bottom: 1.2rem; }
+.form-label { font-weight: 600; font-size: .875rem; }
+.form-control, .form-select { background-color: white; min-height: 42px; }
+.form-control:focus, .form-select:focus { border-color: #96acf9; box-shadow: 0 0 0 .2rem rgba(49, 91, 239, .12); }
+textarea.form-control { min-height: 110px; }
+.form-text { color: #748095; }
+.btn { font-weight: 500; }
+.btn-primary { --bs-btn-bg: #315bef; --bs-btn-border-color: #315bef; --bs-btn-hover-bg: #2247cd; --bs-btn-hover-border-color: #2247cd; --bs-btn-active-bg: #2247cd; --bs-btn-active-border-color: #2247cd; }
+.btn-outline-secondary { --bs-btn-color: #606c80; --bs-btn-border-color: #d7deea; --bs-btn-hover-bg: #eef1f7; --bs-btn-hover-color: #263248; --bs-btn-hover-border-color: #d7deea; }
+.filter-select { min-width: 210px; }
+.table { margin-bottom: 0; font-size: .875rem; --bs-table-bg: white; --bs-table-hover-bg: #f8faff; }
+.table > :not(caption) > * > * { padding: .95rem 1.2rem; border-bottom-color: #edf0f5; }
+.table thead th { background: #f8f9fc; color: #748095; font-weight: 600; font-size: .79rem; white-space: nowrap; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table td { vertical-align: middle; overflow-wrap: anywhere; }
+.table a { text-decoration: none; font-weight: 600; }
+.table td form { margin: 0; }
+.table-wrapper { overflow-x: auto; }
+.project-description { max-width: 370px; color: #748095; }
+.empty-state { padding: 2.8rem 1rem !important; color: #748095; text-align: center; }
+.empty-state strong { display: block; color: #3a465b; margin-bottom: .35rem; font-size: .95rem; }
+.status-badge { font-size: .76rem; font-weight: 600; padding: .45rem .7rem; white-space: nowrap; }
+.status-NEW, .priority-MEDIUM { background: #edf1ff; color: #3654ad; }
+.status-IN_PROGRESS, .status-CREATED { background: #fff5d9; color: #8a5d11; }
+.status-COMPLETED { background: #e5f5ec; color: #217247; }
+.status-CANCELLED, .priority-LOW { background: #eef0f4; color: #687286; }
+.status-ERROR, .priority-HIGH { background: #ffeded; color: #b13232; }
+.error { color: #b42318; }
+.description { white-space: pre-wrap; overflow-wrap: anywhere; }
+.validation-errors { padding-left: 2.5rem; }
+.task-meta dt { color: #748095; font-size: .82rem; font-weight: 500; margin-bottom: .5rem; }
+.task-meta dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.comment { padding: 1.2rem 0; border-bottom: 1px solid #edf0f5; }
+.comment:first-child { padding-top: 0; }
+.comment .description { margin: .6rem 0 0; }
+.comment-date, .table time { font-size: .8rem; color: #748095; white-space: nowrap; }
+.auth-layout { min-height: 100vh; display: grid; place-items: center; padding: 2.5rem 1rem; }
+.auth-shell { width: 100%; max-width: 460px; }
+.auth-shell-wide { max-width: 530px; }
+.auth-card .card-body { padding: 2rem; }
+.auth-card h1 { font-size: 1.65rem; font-weight: 650; }
+.auth-footer { text-align: center; font-size: .875rem; color: #748095; }
+
+@media (max-width: 991px) {
+    .app-navbar { flex-wrap: wrap; gap: .7rem; padding-top: .9rem; padding-bottom: .9rem; }
+    .app-nav { order: 3; flex-basis: 100%; }
+    .account-name { max-width: 130px; }
+}
+
+@media (max-width: 575px) {
+    .page-title { font-size: 1.6rem; }
+    .card-body, .card-header { padding: 1.1rem; }
+    .auth-card .card-body { padding: 1.5rem; }
+    .account-name { max-width: 90px; }
+    .app-nav .nav-link { padding: .5rem .65rem; }
+    .filter-select { width: 100%; min-width: 0; }
+}

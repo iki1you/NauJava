@@ -63,4 +63,14 @@ class UserServiceTest {
         verify(repository, never()).save(any(User.class));
         verifyNoInteractions(passwordEncoder);
     }
+
+    @Test
+    void registrationTrimsLogin() {
+        UserRepository repository = mock(UserRepository.class);
+        PasswordEncoder encoder = mock(PasswordEncoder.class);
+        when(repository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        User user = new UserService(repository, encoder).addUser(new UserRequest(" student ", "Иван", "Иванов", "password"));
+        assertEquals("student", user.getLogin());
+        verify(repository).findByLogin("student");
+    }
 }

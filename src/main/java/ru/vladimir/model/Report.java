@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+/** Сохранённое состояние фонового отчёта и его содержимое в JSON. */
 @Entity
 @Table(name = "reports")
 public class Report implements HasId {
@@ -22,27 +23,33 @@ public class Report implements HasId {
     @Column(columnDefinition = "text")
     private String content;
 
+    /** Возвращает идентификатор записи. */
     @Override
     public Long getId() {
         return id;
     }
 
+    /** Устанавливает идентификатор записи. */
     public void setId(Long id) {
         this.id = id;
     }
 
+    /** Возвращает состояние. */
     public ReportStatus getStatus() {
         return status;
     }
 
+    /** Устанавливает состояние. */
     public void setStatus(ReportStatus status) {
         this.status = status;
     }
 
+    /** Возвращает содержимое отчёта в JSON. */
     public String getContent() {
         return content;
     }
 
+    /** Устанавливает содержимое отчёта в JSON. */
     public void setContent(String content) {
         this.content = content;
     }

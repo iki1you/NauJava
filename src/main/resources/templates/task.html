@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${task.title}">Задача</title>
+    <th:block th:replace="~{fragments :: styles}"></th:block>
+    <script th:src="@{/local-time.js}" defer></script>
+</head>
+<body>
+<header th:replace="~{fragments :: navigation('projects')}"></header>
+<main class="container page-shell py-4 py-lg-5">
+    <nav aria-label="Хлебные крошки"><ol class="breadcrumb">
+        <li class="breadcrumb-item"><a th:href="@{/ui/projects}">Все проекты</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/ui/projects/{id}(id=${task.project.id})}" th:text="${task.project.name}"></a></li>
+        <li class="breadcrumb-item active" aria-current="page">Задача</li>
+    </ol></nav>
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+        <h1 class="page-title" th:text="${task.title}">Задача</h1>
+        <a class="btn btn-outline-secondary" th:if="${canManage and !task.project.closed}"
+           th:href="@{/ui/projects/{id}/tasks/{taskId}/edit(id=${task.project.id}, taskId=${task.id})}">Редактировать задачу</a>
+    </div>
+    <p class="alert alert-secondary" th:if="${task.project.closed}">Проект закрыт и доступен для просмотра.</p>
+    <p class="alert alert-warning" th:if="${task.overdue}">Срок задачи истёк.</p>
+    <section class="card mb-4">
+        <div class="card-body">
+            <dl class="row g-4 task-meta mb-4">
+                <div class="col-6 col-lg-3"><dt>Исполнитель</dt><dd th:text="${task.assignee != null ? task.assignee.login : 'Не назначен'}"></dd></div>
+                <div class="col-6 col-lg-3"><dt>Срок</dt><dd th:text="${task.dueDate != null ? #temporals.format(task.dueDate, 'dd.MM.yyyy') : 'Не указан'}"></dd></div>
+                <div class="col-6 col-lg-3"><dt>Приоритет</dt><dd><span class="badge rounded-pill status-badge" th:classappend="${'priority-' + task.priority.name()}" th:text="${task.priority.displayName}"></span></dd></div>
+                <div class="col-6 col-lg-3"><dt>Статус</dt><dd class="badge rounded-pill status-badge" id="task-status" th:classappend="${'status-' + task.status.name()}" th:text="${task.status.displayName}"></dd></div>
+            </dl>
+            <h2 class="section-title mb-3">Описание</h2>
+            <p class="description text-secondary mb-0" id="task-description" th:text="${task.description ?: 'Описание не указано.'}"></p>
+        </div>
+        <form class="card-body border-top" th:if="${canChangeStatus}"
+              th:action="@{/ui/projects/{id}/tasks/{taskId}/status(id=${task.project.id}, taskId=${task.id})}" method="post">
+            <div class="d-flex flex-wrap gap-3 align-items-end">
+                <div class="filter-select">
+                    <label class="form-label" for="status">Новый статус</label>
+                    <select class="form-select" id="status" name="status" required>
+                        <option th:each="status : ${statuses}" th:value="${status}" th:text="${status.displayName}" th:selected="${status == task.status}"></option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" type="submit">Изменить статус</button>
+            </div>
+        </form>
+    </section>
+    <section class="card">
+        <div class="card-header"><h2 class="section-title">Комментарии <span class="text-secondary fw-normal small ms-1" th:text="${#lists.size(comments)}"></span></h2></div>
+        <div class="card-body">
+            <p class="text-secondary mb-0" th:if="${#lists.isEmpty(comments)}">Комментариев пока нет. Здесь можно обсудить выполнение задачи.</p>
+            <div th:if="${!#lists.isEmpty(comments)}">
+                <article class="comment" th:each="comment : ${comments}">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <strong th:text="|${comment.author.firstName} ${comment.author.lastName}|"></strong>
+                        <time class="comment-date" th:datetime="${comment.createdAt}"
+                              th:data-epoch-millis="${comment.createdAt.toEpochMilli()}"
+                              th:text="|${#temporals.format(comment.createdAt, 'dd.MM.yyyy HH:mm', 'UTC')} UTC|"></time>
+                    </div>
+                    <p class="description" th:text="${comment.text}"></p>
+                </article>
+            </div>
+        </div>
+        <form class="card-body border-top" th:if="${!task.project.closed}"
+              th:action="@{/ui/projects/{id}/tasks/{taskId}/comments(id=${task.project.id}, taskId=${task.id})}" method="post">
+            <p class="alert alert-danger" role="alert" th:if="${commentError}" th:text="${commentError}"></p>
+            <div class="field">
+                <label class="form-label" for="text">Новый комментарий</label>
+                <textarea class="form-control" id="text" name="text" th:text="${commentText}" rows="3" required></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">Добавить комментарий</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

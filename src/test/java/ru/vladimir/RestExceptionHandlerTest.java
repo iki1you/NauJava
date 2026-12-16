@@ -12,8 +12,8 @@ import ru.vladimir.controller.RestErrorResponseAdvice;
 import ru.vladimir.controller.SearchController;
 import ru.vladimir.controller.UnexpectedRestExceptionHandler;
 import ru.vladimir.model.ProjectStatus;
-import ru.vladimir.repository.ProjectRepository;
-import ru.vladimir.repository.TaskRepository;
+import ru.vladimir.service.ProjectService;
+import ru.vladimir.service.TaskService;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -23,13 +23,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class RestExceptionHandlerTest {
-    private ProjectRepository projectRepository;
+    private ProjectService projectService;
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
-        projectRepository = mock(ProjectRepository.class);
-        SearchController controller = new SearchController(projectRepository, mock(TaskRepository.class));
+        projectService = mock(ProjectService.class);
+        SearchController controller = new SearchController(projectService, mock(TaskService.class));
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new RestExceptionHandler(), new UnexpectedRestExceptionHandler(),
                         new RestErrorResponseAdvice())
@@ -47,7 +47,7 @@ class RestExceptionHandlerTest {
 
     @Test
     void missingResourceReturnsNotFound() throws Exception {
-        when(projectRepository.findAllByStatusAndDeletedAtIsNull(ProjectStatus.NEW))
+        when(projectService.findAllByStatus(ProjectStatus.NEW))
                 .thenThrow(new NoSuchElementException("Project not found"));
 
         mockMvc.perform(get("/api/search/projects").param("status", "NEW"))
@@ -57,7 +57,7 @@ class RestExceptionHandlerTest {
 
     @Test
     void unexpectedFailureReturnsInternalServerError() throws Exception {
-        when(projectRepository.findAllByStatusAndDeletedAtIsNull(ProjectStatus.NEW))
+        when(projectService.findAllByStatus(ProjectStatus.NEW))
                 .thenThrow(new IllegalStateException("Internal error"));
 
         mockMvc.perform(get("/api/search/projects").param("status", "NEW"))

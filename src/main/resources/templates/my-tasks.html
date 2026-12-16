@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Мои задачи</title>
+    <th:block th:replace="~{fragments :: styles}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navigation('tasks')}"></header>
+<main class="container page-shell py-4 py-lg-5">
+    <div class="mb-4">
+        <h1 class="page-title">Мои задачи</h1>
+        <p class="page-subtitle">Ваши назначения, сроки и текущий ход работы.</p>
+    </div>
+    <form class="card card-body mb-4" th:action="@{/ui/tasks}" method="get">
+        <div class="d-flex flex-wrap gap-3 align-items-end">
+            <div class="filter-select">
+                <label class="form-label" for="status">Статус</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">Все статусы</option>
+                    <option th:each="status : ${statuses}" th:value="${status}" th:text="${status.displayName}"
+                            th:selected="${status == selectedStatus}"></option>
+                </select>
+            </div>
+            <div class="form-check mb-2">
+                <input class="form-check-input" id="overdue" type="checkbox" name="overdue" value="true" th:checked="${overdue}">
+                <label class="form-check-label" for="overdue">Только просроченные</label>
+            </div>
+            <button class="btn btn-primary" type="submit">Показать</button>
+            <a class="btn btn-outline-secondary" th:href="@{/ui/tasks}">Сбросить</a>
+        </div>
+    </form>
+    <section class="card">
+        <div class="card-header d-flex justify-content-between align-items-center gap-2">
+            <h2 class="section-title">Назначенные задачи</h2>
+            <span class="text-secondary small" th:text="|Найдено: ${#lists.size(tasks)}|"></span>
+        </div>
+        <div class="table-responsive table-wrapper">
+            <table class="table table-hover" aria-label="Мои задачи">
+                <thead><tr><th>Проект</th><th>Задача</th><th>Срок</th><th>Приоритет</th><th>Статус</th></tr></thead>
+                <tbody>
+                <tr th:each="task : ${tasks}">
+                    <td><a th:href="@{/ui/projects/{id}(id=${task.project.id})}" th:text="${task.project.name}"></a>
+                        <small class="d-block text-secondary" th:if="${task.project.closed}">Проект закрыт</small></td>
+                    <td><a th:href="@{/ui/projects/{id}/tasks/{taskId}(id=${task.project.id}, taskId=${task.id})}" th:text="${task.title}"></a></td>
+                    <td><span th:text="${task.dueDate != null ? #temporals.format(task.dueDate, 'dd.MM.yyyy') : 'Не указан'}"></span>
+                        <small class="d-block error" th:if="${task.overdue}">Просрочена</small></td>
+                    <td><span class="badge rounded-pill status-badge" th:classappend="${'priority-' + task.priority.name()}" th:text="${task.priority.displayName}"></span></td>
+                    <td><span class="badge rounded-pill status-badge" th:classappend="${'status-' + task.status.name()}" th:text="${task.status.displayName}"></span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(tasks)}"><td class="empty-state" colspan="5"><strong>Задач пока нет</strong>По выбранным условиям задачи не найдены.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

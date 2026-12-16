@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:fragment="styles">
+        <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+        <link rel="stylesheet" th:href="@{/style.css}">
+    </th:block>
+</head>
+<body>
+<header th:fragment="navigation(activePage)" class="app-header">
+    <nav class="container app-navbar" aria-label="Основная навигация">
+        <a class="app-brand" th:href="@{/ui/projects}"><span class="brand-mark" aria-hidden="true">П</span>Проекты</a>
+        <div class="nav app-nav">
+            <a class="nav-link" th:classappend="${activePage == 'projects' ? 'active' : ''}"
+               th:attr="aria-current=${activePage == 'projects' ? 'page' : null}" th:href="@{/ui/projects}">Все проекты</a>
+            <a class="nav-link" th:classappend="${activePage == 'tasks' ? 'active' : ''}"
+               th:attr="aria-current=${activePage == 'tasks' ? 'page' : null}" th:href="@{/ui/tasks}">Мои задачи</a>
+            <a th:if="${currentUser.role.name() == 'ADMIN'}" class="nav-link"
+               th:classappend="${activePage == 'users' ? 'active' : ''}" th:href="@{/admin/users}">Пользователи</a>
+            <a th:if="${currentUser.role.name() == 'ADMIN'}" class="nav-link"
+               th:classappend="${activePage == 'reports' ? 'active' : ''}" th:href="@{/admin/reports}">Отчёты</a>
+            <a th:if="${currentUser.role.name() == 'ADMIN'}" class="nav-link" th:href="@{/admin/monitoring}">Мониторинг</a>
+        </div>
+        <div class="account-area">
+            <span class="account-name" th:text="${currentUser.login}" th:title="${currentUser.login}"></span>
+            <form th:action="@{/logout}" method="post"><button class="btn btn-outline-secondary btn-sm" type="submit">Выйти</button></form>
+        </div>
+    </nav>
+</header>
+</body>
+</html>
