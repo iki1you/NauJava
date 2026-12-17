@@ -7,6 +7,8 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/nau-db
       DB_USERNAME: nau
       DB_PASSWORD: ${DB_PASSWORD:-nau}
+      ADMIN_LOGIN: ${ADMIN_LOGIN:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-naujava-demo-admin}
     ports:
       - "127.0.0.1:8080:8080"
     volumes:

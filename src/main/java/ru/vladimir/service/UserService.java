@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import ru.vladimir.dto.UserRequest;
+import ru.vladimir.model.Role;
 import ru.vladimir.model.User;
 import ru.vladimir.repository.UserRepository;
 
@@ -33,6 +34,24 @@ public class UserService {
 
     /** Проверяет поля и уникальность логина, хеширует пароль и сохраняет пользователя. */
     public User addUser(UserRequest request) {
+        return addUser(request, Role.USER);
+    }
+
+    /** Создаёт первого администратора отдельной записью, если в базе ещё нет этой роли. */
+    public Optional<User> createFirstAdministrator(String login, String password) {
+        if (userRepository.existsByRole(Role.ADMIN)) {
+            return Optional.empty();
+        }
+        String adminLogin = login.trim();
+        if (userRepository.findByLogin(adminLogin).isPresent()) {
+            throw new IllegalStateException("Логин первого администратора занят. Задайте свободный ADMIN_LOGIN.");
+        }
+        UserRequest request = new UserRequest(adminLogin, "Администратор", "Системы", password);
+        return Optional.of(addUser(request, Role.ADMIN));
+    }
+
+    /** Создаёт учётную запись с выбранной сервисом ролью. */
+    private User addUser(UserRequest request, Role role) {
         String login = request.login();
         if (login != null) {
             login = login.trim();
@@ -44,6 +63,7 @@ public class UserService {
         user.setFirstName(request.firstName());
         user.setLastName(request.lastName());
         user.setPasswordHash(encodePassword(request.password()));
+        user.setRole(role);
         return userRepository.save(user);
     }
 
