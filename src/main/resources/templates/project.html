@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${project.name}">Проект</title>
+    <th:block th:replace="~{fragments :: styles}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navigation('projects')}"></header>
+<main class="container page-shell py-4 py-lg-5">
+    <nav aria-label="Хлебные крошки"><ol class="breadcrumb">
+        <li class="breadcrumb-item"><a th:href="@{/ui/projects}">Все проекты</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Карточка проекта</li>
+    </ol></nav>
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+        <div>
+            <h1 class="page-title" th:text="${project.name}">Проект</h1>
+            <p class="mt-3 mb-0"><span class="badge rounded-pill status-badge" th:classappend="${'status-' + project.status.name()}" th:text="${project.status.displayName}"></span></p>
+        </div>
+        <a class="btn btn-outline-danger btn-sm" th:if="${canManage}" th:href="@{/ui/projects/{id}/delete(id=${project.id})}">Удалить проект</a>
+    </div>
+    <div class="alert alert-secondary" th:if="${project.closed}">
+        <p class="mb-0">Проект закрыт и доступен для просмотра. Руководитель может открыть его заново.</p>
+        <form class="mt-3" th:if="${canManage}" th:action="@{/ui/projects/{id}/reopen(id=${project.id})}" method="post">
+            <input type="hidden" name="version" th:value="${project.version}">
+            <button class="btn btn-primary btn-sm" type="submit">Открыть проект заново</button>
+        </form>
+    </div>
+    <section class="card card-body mb-4">
+        <h2 class="section-title mb-3">О проекте</h2>
+        <p class="description text-secondary mb-0" th:text="${project.description ?: 'Описание не указано.'}"></p>
+    </section>
+    <section class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h2 class="section-title">Задачи <span class="text-secondary fw-normal small ms-1" th:text="${#lists.size(tasks)}"></span></h2>
+            <a class="btn btn-primary btn-sm" th:if="${canManage and !project.closed}" th:href="@{/ui/projects/{id}/tasks/new(id=${project.id})}">Создать задачу</a>
+        </div>
+        <div class="table-responsive table-wrapper">
+            <table class="table table-hover" aria-label="Задачи проекта">
+                <thead><tr><th>Название</th><th>Исполнитель</th><th>Срок</th><th>Приоритет</th><th>Статус</th></tr></thead>
+                <tbody>
+                <tr th:each="task : ${tasks}">
+                    <td><a th:href="@{/ui/projects/{id}/tasks/{taskId}(id=${project.id}, taskId=${task.id})}" th:text="${task.title}"></a></td>
+                    <td th:text="${task.assignee != null ? task.assignee.login : 'Не назначен'}"></td>
+                    <td><span th:text="${task.dueDate != null ? #temporals.format(task.dueDate, 'dd.MM.yyyy') : 'Не указан'}"></span>
+                        <small class="d-block error" th:if="${task.overdue}">Просрочена</small></td>
+                    <td><span class="badge rounded-pill status-badge" th:classappend="${'priority-' + task.priority.name()}" th:text="${task.priority.displayName}"></span></td>
+                    <td><span class="badge rounded-pill status-badge" th:classappend="${'status-' + task.status.name()}" th:text="${task.status.displayName}"></span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(tasks)}"><td class="empty-state" colspan="5"><strong>Задачи пока не добавлены</strong>Здесь появятся задачи и их исполнители.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <div class="row g-4 align-items-start">
+        <div th:class="${canManage and (!project.closed or conflict == true) ? 'col-lg-7' : 'col-12'}">
+            <section class="card">
+                <div class="card-header"><h2 class="section-title">Участники <span class="text-secondary fw-normal small ms-1" th:text="${#lists.size(members)}"></span></h2></div>
+                <div class="card-body pb-0" th:if="${memberError}"><p class="alert alert-danger" role="alert" th:text="${memberError}"></p></div>
+                <div class="table-responsive table-wrapper">
+                    <table class="table" aria-label="Участники проекта">
+                        <thead><tr><th>Участник</th><th>Роль</th><th th:if="${canManage and !project.closed}">Действие</th></tr></thead>
+                        <tbody>
+                        <tr th:each="member : ${members}">
+                            <td><span class="fw-semibold" th:text="|${member.user.firstName} ${member.user.lastName}|"></span><small class="d-block text-secondary" th:text="${member.user.login}"></small></td>
+                            <td><span class="badge rounded-pill status-badge" th:classappend="${member.role.name() == 'MANAGER' ? 'status-NEW' : 'status-CANCELLED'}" th:text="${member.role.name() == 'MANAGER' ? 'Руководитель' : 'Участник'}"></span></td>
+                            <td th:if="${canManage and !project.closed}">
+                                <form th:if="${member.role.name() == 'MEMBER'}" th:action="@{/ui/projects/{id}/members/{userId}/remove(id=${project.id}, userId=${member.user.id})}" method="post">
+                                    <button class="btn btn-outline-danger btn-sm" type="submit">Исключить</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(members)}"><td class="empty-state" colspan="3">Участники не добавлены.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-body border-top" th:if="${canManage and !project.closed}">
+                    <form th:action="@{/ui/projects/{id}/members(id=${project.id})}" method="post">
+                        <label class="form-label" for="login">Добавить участника по логину</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            <input class="form-control flex-grow-1 w-auto" id="login" type="text" name="login" th:value="${memberLogin}" maxlength="50" required>
+                            <button class="btn btn-primary" type="submit">Добавить участника</button>
+                        </div>
+                    </form>
+                    <form class="mt-4" th:if="${#lists.size(members) > 1}" th:action="@{/ui/projects/{id}/manager(id=${project.id})}" method="post">
+                        <label class="form-label" for="managerId">Новый руководитель</label>
+                        <select class="form-select mb-2" id="managerId" name="userId" required>
+                            <option value="">Выберите участника</option>
+                            <option th:each="member : ${members}" th:if="${member.role.name() != 'MANAGER'}" th:value="${member.user.id}" th:text="${member.user.login}"></option>
+                        </select>
+                        <button class="btn btn-outline-secondary btn-sm" type="submit">Передать руководство</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-5" th:if="${canManage and (!project.closed or conflict == true)}">
+            <section class="card">
+                <div class="card-header"><h2 class="section-title">Редактирование проекта</h2></div>
+                <form class="card-body" th:action="@{/ui/projects/{id}(id=${project.id})}" th:object="${projectForm}" method="post">
+                    <input type="hidden" th:field="*{version}">
+                    <ul class="alert alert-danger validation-errors" role="alert" th:if="${#fields.hasErrors('*')}">
+                        <li th:each="error : ${#fields.errors('*')}" th:text="${error}"></li>
+                    </ul>
+                    <p th:if="${conflict}"><a th:href="@{/ui/projects/{id}(id=${project.id})}">Обновить данные проекта</a></p>
+                    <div class="field">
+                        <label class="form-label" for="name">Название</label>
+                        <input class="form-control" id="name" type="text" th:field="*{name}" maxlength="255" required>
+                    </div>
+                    <div class="field">
+                        <label class="form-label" for="description">Описание</label>
+                        <textarea class="form-control" id="description" th:field="*{description}" rows="3"></textarea>
+                    </div>
+                    <div class="field">
+                        <label class="form-label" for="status">Статус</label>
+                        <select class="form-select" id="status" th:field="*{status}" required>
+                            <option th:each="status : ${statuses}" th:value="${status}" th:text="${status.displayName}"></option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Сохранить проект</button>
+                </form>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>

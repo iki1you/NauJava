@@ -4,75 +4,71 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Список проектов</title>
-    <style>
-        body {
-            margin: 0;
-            background: #f5f7fa;
-            color: #1f2937;
-            font-family: Arial, sans-serif;
-        }
-
-        main {
-            max-width: 1120px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-
-        h1 { margin: 0 0 12px; }
-        .project-count { margin-bottom: 24px; color: #4b5563; }
-        .table-wrapper { overflow-x: auto; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 14px 16px; text-align: left; vertical-align: top; }
-        th { background: #e9eef5; }
-        tbody tr + tr { border-top: 1px solid #e5e7eb; }
-        tbody tr:nth-child(even) { background: #fafbfc; }
-        .project-name { min-width: 160px; overflow-wrap: anywhere; }
-        .project-description { min-width: 180px; max-width: 400px; white-space: pre-wrap; overflow-wrap: anywhere; }
-        .project-status, time { white-space: nowrap; }
-        .empty { padding: 32px; text-align: center; color: #4b5563; }
-    </style>
+    <th:block th:replace="~{fragments :: styles}"></th:block>
+    <script th:src="@{/local-time.js}" defer></script>
 </head>
 <body>
-<main>
-    <h1>Проекты</h1>
-    <form th:action="@{/logout}" method="post">
-        <button type="submit">Выйти</button>
-    </form>
-    <p class="project-count" th:text="|Всего проектов: ${#lists.size(projects)}|">Всего проектов: 0</p>
-    <div class="table-wrapper">
-        <table aria-label="Список проектов">
-            <thead>
-            <tr>
-                <th scope="col">ID</th>
-                <th scope="col">Название</th>
-                <th scope="col">Описание</th>
-                <th scope="col">Статус</th>
-                <th scope="col">Создан (UTC)</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="project : ${projects}">
-                <td th:text="${project.id}">1</td>
-                <td class="project-name" th:text="${project.name}">Название проекта</td>
-                <td class="project-description" th:text="${project.description ?: 'Не указано'}">Не указано</td>
-                <td class="project-status" th:switch="${project.status.name()}">
-                    <span th:case="'NEW'">Новый</span>
-                    <span th:case="'IN_PROGRESS'">В работе</span>
-                    <span th:case="'COMPLETED'">Завершён</span>
-                    <span th:case="'CANCELLED'">Отменён</span>
-                    <span th:case="*" th:text="${project.status}"></span>
-                </td>
-                <td>
-                    <time th:datetime="${project.createdAt}"
-                          th:text="${#temporals.format(project.createdAt, 'dd.MM.yyyy HH:mm', 'UTC')}">01.01.2026 00:00</time>
-                </td>
-            </tr>
-            <tr th:if="${#lists.isEmpty(projects)}">
-                <td class="empty" colspan="5">Проекты пока не добавлены.</td>
-            </tr>
-            </tbody>
-        </table>
+<header th:replace="~{fragments :: navigation('projects')}"></header>
+<main class="container page-shell py-4 py-lg-5">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+        <div>
+            <h1 class="page-title">Проекты</h1>
+            <p class="page-subtitle">Работа команды, участники и задачи в одном месте.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/ui/projects/new}">Создать проект</a>
     </div>
+    <form class="card card-body mb-4" th:action="@{/ui/projects}" method="get">
+        <div class="d-flex flex-wrap gap-3 align-items-end">
+            <div class="filter-select">
+                <label class="form-label" for="status">Статус проекта</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">Все статусы</option>
+                    <option th:each="status : ${statuses}" th:value="${status}" th:text="${status.displayName}"
+                            th:selected="${status == selectedStatus}"></option>
+                </select>
+            </div>
+            <button class="btn btn-primary" type="submit">Показать</button>
+            <a class="btn btn-outline-secondary" th:href="@{/ui/projects}">Сбросить</a>
+        </div>
+    </form>
+    <section class="card">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h2 class="section-title">Список проектов</h2>
+            <span class="project-count text-secondary small" th:text="|Всего проектов: ${projectsPage.totalElements}|">Всего проектов: 0</span>
+        </div>
+        <div class="table-responsive table-wrapper">
+            <table class="table table-hover" aria-label="Список проектов">
+                <thead><tr>
+                    <th scope="col">ID</th><th scope="col">Название</th><th scope="col">Описание</th>
+                    <th scope="col">Статус</th><th scope="col">Создан</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="project : ${projects}">
+                    <td class="text-secondary" th:text="${project.id}"></td>
+                    <td class="project-name"><a th:href="@{/ui/projects/{id}(id=${project.id})}" th:text="${project.name}"></a></td>
+                    <td class="project-description" th:text="${project.description ?: 'Не указано'}"></td>
+                    <td><span class="badge rounded-pill status-badge" th:classappend="${'status-' + project.status.name()}"
+                              th:text="${project.status.displayName}"></span></td>
+                    <td><time th:datetime="${project.createdAt}" th:data-epoch-millis="${project.createdAt.toEpochMilli()}"
+                              th:text="|${#temporals.format(project.createdAt, 'dd.MM.yyyy HH:mm', 'UTC')} UTC|"></time></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(projects)}">
+                    <td class="empty-state" colspan="5"><strong>Проекты не найдены</strong>Создайте новый проект или измените фильтр.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav class="card-footer bg-white d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-3"
+             aria-label="Страницы проектов" th:if="${projectsPage.totalPages > 1}">
+            <span class="text-secondary small" th:text="|Страница ${pageNumber} из ${projectsPage.totalPages}|">Страница 1 из 2</span>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-secondary btn-sm" th:if="${projectsPage.hasPrevious()}"
+                   th:href="@{/ui/projects(page=${pageNumber - 1},status=${selectedStatus})}">Назад</a>
+                <a class="btn btn-outline-secondary btn-sm" th:if="${projectsPage.hasNext()}"
+                   th:href="@{/ui/projects(page=${pageNumber + 1},status=${selectedStatus})}">Дальше</a>
+            </div>
+        </nav>
+    </section>
 </main>
 </body>
 </html>

@@ -10,11 +10,14 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+/** Запись непредвиденных ошибок в журнал и безопасный ответ клиенту. */
 @RestControllerAdvice(basePackages = "ru.vladimir.controller")
 @Order(Ordered.LOWEST_PRECEDENCE)
 public class UnexpectedRestExceptionHandler {
+    /** Журнал ошибок этого класса. */
     private static final Logger LOG = LoggerFactory.getLogger(UnexpectedRestExceptionHandler.class);
 
+    /** Записывает исключение в журнал и возвращает общее сообщение HTTP 500. */
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ProblemDetail handleUnexpectedException(Exception exception) {

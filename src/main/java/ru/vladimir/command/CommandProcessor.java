@@ -8,15 +8,18 @@ import ru.vladimir.service.ProjectService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+/** Обработчик команд из ранних практических работ; консоль по умолчанию отключена. */
 @Component
 public class CommandProcessor {
     private final ProjectService projectService;
 
+    /** Получает зависимости, которые Spring передаёт при создании объекта. */
     @Autowired
     public CommandProcessor(ProjectService projectService) {
         this.projectService = projectService;
     }
 
+    /** Разбирает команду и выводит результат или сообщение об ошибке. */
     public void processCommand(String input) {
         String[] commandParts = input.trim().split(" ");
 
@@ -52,6 +55,7 @@ public class CommandProcessor {
         }
     }
 
+    /** Передаёт название и описание из консольной команды в сервис. */
     private void createProject(String[] commandParts) {
         if (commandParts.length < 3) {
             throw new IllegalArgumentException("Используйте: create <name> <description>");
@@ -62,6 +66,7 @@ public class CommandProcessor {
         System.out.println("Проект успешно добавлен.");
     }
 
+    /** Передаёт поля и текущую версию проекта из консольной команды в сервис. */
     private void updateProject(String[] commandParts) {
         if (commandParts.length < 5) {
             throw new IllegalArgumentException("Используйте: update <id> <status> <name> <description>");
@@ -70,15 +75,18 @@ public class CommandProcessor {
         Long id = Long.valueOf(commandParts[1]);
         ProjectStatus status = ProjectStatus.valueOf(commandParts[2].toUpperCase());
         String description = combineParts(commandParts, 4);
-        projectService.updateProject(id, commandParts[3], description, status);
+        Project project = projectService.findById(id);
+        projectService.updateProject(id, commandParts[3], description, status, project.getVersion());
         System.out.println("Проект успешно изменён.");
     }
 
+    /** Передаёт идентификатор проекта из консольной команды для мягкого удаления. */
     private void deleteProject(String[] commandParts) {
         projectService.deleteById(Long.valueOf(commandParts[1]));
         System.out.println("Проект успешно удалён.");
     }
 
+    /** Собирает оставшиеся слова команды в строку с пробелами. */
     private String combineParts(String[] commandParts, int startIndex) {
         StringBuilder result = new StringBuilder();
 
@@ -93,6 +101,7 @@ public class CommandProcessor {
         return result.toString();
     }
 
+    /** Выводит список проектов или сообщение о пустом результате. */
     private void printProjects(List<Project> projects) {
         if (projects.isEmpty()) {
             System.out.println("Проекты не найдены.");
@@ -104,6 +113,7 @@ public class CommandProcessor {
         }
     }
 
+    /** Выводит основные поля одного проекта в консоль. */
     private void printProject(Project project) {
         System.out.printf(
                 "id=%d, name=%s, description=%s, status=%s%n",

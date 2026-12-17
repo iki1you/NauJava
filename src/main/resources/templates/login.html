@@ -4,16 +4,35 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Вход</title>
+    <th:block th:replace="~{fragments :: styles}"></th:block>
 </head>
 <body>
-<h1>Вход в систему</h1>
-<p th:if="${param.error}" role="alert">Неверный логин или пароль.</p>
-<p th:if="${param.logout}">Вы вышли из системы.</p>
-<form th:action="@{/login}" method="post">
-    <div><label>Логин: <input type="text" name="username" autocomplete="username" required></label></div>
-    <div><label>Пароль: <input type="password" name="password" autocomplete="current-password" required></label></div>
-    <div><input type="submit" value="Войти"></div>
-</form>
-<p><a th:href="@{/registration}">Зарегистрироваться</a></p>
+<main class="auth-layout">
+    <div class="auth-shell">
+        <div class="text-center mb-4">
+            <a class="app-brand" th:href="@{/login}"><span class="brand-mark" aria-hidden="true">П</span>Управление проектами</a>
+        </div>
+        <section class="card auth-card">
+            <div class="card-body">
+                <h1 class="mb-2">Вход в систему</h1>
+                <p class="text-secondary mb-4">Войдите, чтобы продолжить работу с проектами.</p>
+                <p class="alert alert-danger" th:if="${param.error}" role="alert">Неверный логин или пароль.</p>
+                <p class="alert alert-success" th:if="${param.logout}" role="status">Вы вышли из системы.</p>
+                <form th:action="@{/login}" method="post">
+                    <div class="field">
+                        <label class="form-label" for="username">Логин</label>
+                        <input class="form-control" id="username" type="text" name="username" autocomplete="username" required autofocus>
+                    </div>
+                    <div class="field">
+                        <label class="form-label" for="password">Пароль</label>
+                        <input class="form-control" id="password" type="password" name="password" autocomplete="current-password" required>
+                    </div>
+                    <input class="btn btn-primary w-100 mt-2" type="submit" value="Войти">
+                </form>
+            </div>
+        </section>
+        <p class="auth-footer mt-4 mb-0">Нет учётной записи? <a th:href="@{/registration}">Зарегистрироваться</a></p>
+    </div>
+</main>
 </body>
 </html>

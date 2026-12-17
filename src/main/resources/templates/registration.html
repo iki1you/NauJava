@@ -4,17 +4,45 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Регистрация</title>
+    <th:block th:replace="~{fragments :: styles}"></th:block>
 </head>
 <body>
-<h1>Регистрация</h1>
-<div th:if="${message}" th:text="${message}" role="alert"></div>
-<form th:action="@{/registration}" method="post">
-    <div><label>Логин: <input type="text" name="login" maxlength="50" autocomplete="username" required></label></div>
-    <div><label>Имя: <input type="text" name="firstName" maxlength="100" autocomplete="given-name" required></label></div>
-    <div><label>Фамилия: <input type="text" name="lastName" maxlength="100" autocomplete="family-name" required></label></div>
-    <div><label>Пароль: <input type="password" name="password" maxlength="72" autocomplete="new-password" required></label></div>
-    <div><input type="submit" value="Зарегистрироваться"></div>
-</form>
-<p><a th:href="@{/login}">Войти</a></p>
+<main class="auth-layout">
+    <div class="auth-shell auth-shell-wide">
+        <div class="text-center mb-4">
+            <a class="app-brand" th:href="@{/login}"><span class="brand-mark" aria-hidden="true">П</span>Управление проектами</a>
+        </div>
+        <section class="card auth-card">
+            <div class="card-body">
+                <h1 class="mb-2">Регистрация</h1>
+                <p class="text-secondary mb-4">Создайте учётную запись для работы в команде.</p>
+                <div class="alert alert-danger" th:if="${message}" th:text="${message}" role="alert"></div>
+                <form th:action="@{/registration}" th:object="${userForm}" method="post">
+                    <div class="field">
+                        <label class="form-label" for="login">Логин</label>
+                        <input class="form-control" id="login" type="text" th:field="*{login}" maxlength="50" autocomplete="username" required>
+                        <div class="form-text">Уникальное имя для входа в систему.</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6 field">
+                            <label class="form-label" for="firstName">Имя</label>
+                            <input class="form-control" id="firstName" type="text" th:field="*{firstName}" maxlength="100" autocomplete="given-name" required>
+                        </div>
+                        <div class="col-sm-6 field">
+                            <label class="form-label" for="lastName">Фамилия</label>
+                            <input class="form-control" id="lastName" type="text" th:field="*{lastName}" maxlength="100" autocomplete="family-name" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="form-label" for="password">Пароль</label>
+                        <input class="form-control" id="password" type="password" th:field="*{password}" maxlength="72" autocomplete="new-password" required>
+                    </div>
+                    <input class="btn btn-primary w-100 mt-2" type="submit" value="Зарегистрироваться">
+                </form>
+            </div>
+        </section>
+        <p class="auth-footer mt-4 mb-0">Уже есть учётная запись? <a th:href="@{/login}">Войти</a></p>
+    </div>
+</main>
 </body>
 </html>

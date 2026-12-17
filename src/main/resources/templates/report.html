@@ -2,54 +2,66 @@
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Отчёт о работе приложения</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 24px; }
-        table { border-collapse: collapse; width: 100%; }
-        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
-    </style>
+    <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<h1>Отчёт о работе приложения</h1>
-<p>Зарегистрировано пользователей: <strong th:text="${snapshot.usersCount}">0</strong></p>
-
-<h2>Проекты</h2>
-<table>
-    <thead>
-    <tr><th>ID</th><th>Название</th><th>Описание</th><th>Статус</th></tr>
-    </thead>
-    <tbody>
-    <tr th:each="project : ${snapshot.projects}">
-        <td th:text="${project.id}">1</td>
-        <td th:text="${project.name}">Название проекта</td>
-        <td th:text="${project.description}">Описание</td>
-        <td th:text="${project.status}">NEW</td>
-    </tr>
-    <tr th:if="${#lists.isEmpty(snapshot.projects)}">
-        <td colspan="4">Проекты отсутствуют.</td>
-    </tr>
-    </tbody>
-</table>
-
-<h2>Время выполнения</h2>
-<table>
-    <thead>
-    <tr><th>Операция</th><th>Время, мс</th></tr>
-    </thead>
-    <tbody>
-    <tr>
-        <td>Подсчёт пользователей</td>
-        <td th:text="${snapshot.usersCountTimeMs}">0</td>
-    </tr>
-    <tr>
-        <td>Получение списка проектов</td>
-        <td th:text="${snapshot.projectsFetchTimeMs}">0</td>
-    </tr>
-    <tr>
-        <td>Общее время формирования</td>
-        <td th:text="${snapshot.totalTimeMs}">0</td>
-    </tr>
-    </tbody>
-</table>
+<header class="app-header">
+    <nav class="container app-navbar" aria-label="Основная навигация">
+        <a class="app-brand" href="/ui/projects"><span class="brand-mark" aria-hidden="true">П</span>Проекты</a>
+        <div class="nav app-nav">
+            <a class="nav-link" href="/ui/projects">Все проекты</a>
+            <a class="nav-link" href="/ui/tasks">Мои задачи</a>
+            <a class="nav-link active" href="/admin/reports">Отчёты</a>
+        </div>
+    </nav>
+</header>
+<main class="container page-shell py-4 py-lg-5">
+    <nav aria-label="Хлебные крошки"><ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/admin/reports">Отчёты</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Результат</li>
+    </ol></nav>
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+        <div><h1 class="page-title">Отчёт о работе приложения</h1><p class="page-subtitle">Данные на момент формирования отчёта.</p></div>
+        <a class="btn btn-outline-secondary" href="/admin/reports">Вернуться к отчётам</a>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="card card-body h-100"><p class="text-secondary mb-2">Зарегистрировано пользователей</p><strong class="fs-2" th:text="${snapshot.usersCount}">0</strong></div></div>
+        <div class="col-md-4"><div class="card card-body h-100"><p class="text-secondary mb-2">Проектов в отчёте</p><strong class="fs-2" th:text="${#lists.size(snapshot.projects)}">0</strong></div></div>
+        <div class="col-md-4"><div class="card card-body h-100"><p class="text-secondary mb-2">Время формирования, мс</p><strong class="fs-2" th:text="${snapshot.totalTimeMs}">0</strong></div></div>
+    </div>
+    <section class="card mb-4">
+        <div class="card-header"><h2 class="section-title">Проекты</h2></div>
+        <div class="table-responsive table-wrapper">
+            <table class="table table-hover" aria-label="Проекты в отчёте">
+                <thead><tr><th>ID</th><th>Название</th><th>Описание</th><th>Статус</th></tr></thead>
+                <tbody>
+                <tr th:each="project : ${snapshot.projects}">
+                    <td class="text-secondary" th:text="${project.id}"></td>
+                    <td class="fw-semibold" th:text="${project.name}"></td>
+                    <td class="project-description" th:text="${project.description ?: 'Не указано'}"></td>
+                    <td><span class="badge rounded-pill status-badge" th:classappend="${'status-' + project.status.name()}" th:text="${project.status.displayName}"></span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(snapshot.projects)}"><td class="empty-state" colspan="4">Проекты отсутствуют.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="card">
+        <div class="card-header"><h2 class="section-title">Время выполнения</h2></div>
+        <div class="table-responsive table-wrapper">
+            <table class="table" aria-label="Время формирования отчёта">
+                <thead><tr><th>Операция</th><th>Время, мс</th></tr></thead>
+                <tbody>
+                <tr><td>Подсчёт пользователей</td><td th:text="${snapshot.usersCountTimeMs}"></td></tr>
+                <tr><td>Получение списка проектов</td><td th:text="${snapshot.projectsFetchTimeMs}"></td></tr>
+                <tr><td class="fw-semibold">Общее время формирования</td><td class="fw-semibold" th:text="${snapshot.totalTimeMs}"></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
 </body>
 </html>

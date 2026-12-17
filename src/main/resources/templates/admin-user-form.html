@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Учётная запись</title>
+    <th:block th:replace="~{fragments :: styles}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navigation('users')}"></header>
+<main class="container page-shell py-4 py-lg-5">
+    <nav aria-label="Хлебные крошки"><ol class="breadcrumb">
+        <li class="breadcrumb-item"><a th:href="@{/admin/users}">Пользователи</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Учётная запись</li>
+    </ol></nav>
+    <div class="mb-4">
+        <h1 class="page-title" th:text="${userId == null ? 'Создание пользователя' : 'Редактирование пользователя'}"></h1>
+        <p class="page-subtitle">Основные сведения и данные для входа.</p>
+    </div>
+    <form class="card card-body form-card" th:action="${userId == null} ? @{/admin/users} : @{/admin/users/{id}/edit(id=${userId})}" th:object="${userForm}" method="post">
+        <p class="alert alert-danger" role="alert" th:if="${message}" th:text="${message}"></p>
+        <div class="field">
+            <label class="form-label" for="login">Логин</label>
+            <input class="form-control" id="login" type="text" th:field="*{login}" maxlength="50" required>
+        </div>
+        <div class="row">
+            <div class="col-sm-6 field">
+                <label class="form-label" for="firstName">Имя</label>
+                <input class="form-control" id="firstName" type="text" th:field="*{firstName}" maxlength="100" required>
+            </div>
+            <div class="col-sm-6 field">
+                <label class="form-label" for="lastName">Фамилия</label>
+                <input class="form-control" id="lastName" type="text" th:field="*{lastName}" maxlength="100" required>
+            </div>
+        </div>
+        <div class="field">
+            <label class="form-label" for="password">Пароль</label>
+            <input class="form-control" id="password" type="password" th:field="*{password}" maxlength="72" autocomplete="new-password" th:required="${userId == null}">
+            <p class="form-text" th:if="${userId != null}">Оставьте поле пустым, чтобы сохранить текущий пароль.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            <button class="btn btn-primary" type="submit">Сохранить пользователя</button>
+            <a class="btn btn-outline-secondary" th:href="@{/admin/users}">Отмена</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

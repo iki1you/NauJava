@@ -15,14 +15,25 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+/** Преобразование ожидаемых ошибок REST API в HTTP-ответы. */
 @RestControllerAdvice
-@Order(Ordered.HIGHEST_PRECEDENCE)
+@Order(Ordered.HIGHEST_PRECEDENCE + 1)
 public class RestExceptionHandler extends ResponseEntityExceptionHandler {
+    /** Возвращает HTTP 403 без раскрытия внутренних данных. */
+    @ExceptionHandler(AccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ProblemDetail handleForbidden() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN,
+                "Недостаточно прав для этого действия.");
+    }
+
+    /** Возвращает HTTP 400 при некорректных параметрах. */
     @ExceptionHandler({ IllegalArgumentException.class, ConversionFailedException.class,
             RepositoryConstraintViolationException.class })
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -31,6 +42,7 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
                 "Некорректные параметры запроса.");
     }
 
+    /** Возвращает HTTP 404 для отсутствующего или недоступного ресурса. */
     @ExceptionHandler({ NoSuchElementException.class, EntityNotFoundException.class,
             ResourceNotFoundException.class })
     @ResponseStatus(HttpStatus.NOT_FOUND)
@@ -39,6 +51,7 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
                 "Запрошенный ресурс не найден.");
     }
 
+    /** Возвращает HTTP 409 при конфликте данных или нарушении ограничений. */
     @ExceptionHandler({ DataIntegrityViolationException.class, OptimisticLockingFailureException.class })
     @ResponseStatus(HttpStatus.CONFLICT)
     public ProblemDetail handleConflict() {
@@ -46,6 +59,7 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
                 "Операция нарушает ограничения данных или конфликтует с их текущим состоянием.");
     }
 
+    /** Возвращает HTTP 412 и актуальный ETag при несовпадении версии ресурса. */
     @ExceptionHandler(ETagDoesntMatchException.class)
     @ResponseStatus(HttpStatus.PRECONDITION_FAILED)
     public ResponseEntity<ProblemDetail> handlePreconditionFailed(ETagDoesntMatchException exception) {

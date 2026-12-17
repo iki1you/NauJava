@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Отчёты</title>
+    <th:block th:replace="~{fragments :: styles}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navigation('reports')}"></header>
+<main class="container page-shell py-4 py-lg-5">
+    <div class="mb-4"><h1 class="page-title">Отчёты</h1><p class="page-subtitle">Общая информация о пользователях и проектах.</p></div>
+    <form class="card card-body mb-4" th:action="@{/admin/reports}" method="post">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div><h2 class="section-title mb-2">Новый отчёт</h2><p class="text-secondary mb-0">Данные собираются в фоне. Результат появится в списке ниже.</p></div>
+            <button class="btn btn-primary" type="submit">Сформировать отчёт</button>
+        </div>
+    </form>
+    <section class="card">
+        <div class="card-header d-flex justify-content-between align-items-center gap-2">
+            <h2 class="section-title">История отчётов</h2><a class="btn btn-outline-secondary btn-sm" th:href="@{/admin/reports}">Обновить список</a>
+        </div>
+        <div class="table-responsive table-wrapper">
+            <table class="table table-hover" aria-label="Отчёты приложения">
+                <thead><tr><th>ID</th><th>Состояние</th><th>Действие</th></tr></thead>
+                <tbody>
+                <tr th:each="report : ${reports}">
+                    <td class="fw-semibold" th:text="|Отчёт ${report.id}|"></td>
+                    <td th:switch="${report.status.name()}">
+                        <span class="badge rounded-pill status-badge status-CREATED" th:case="'CREATED'">Формируется</span>
+                        <span class="badge rounded-pill status-badge status-COMPLETED" th:case="'COMPLETED'">Готов</span>
+                        <span class="badge rounded-pill status-badge status-ERROR" th:case="'ERROR'">Ошибка</span>
+                    </td>
+                    <td><a class="btn btn-outline-secondary btn-sm" th:href="@{/admin/reports/{id}(id=${report.id})}">Открыть</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(reports)}"><td class="empty-state" colspan="3"><strong>Отчётов пока нет</strong>Сформируйте первый отчёт с помощью кнопки выше.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

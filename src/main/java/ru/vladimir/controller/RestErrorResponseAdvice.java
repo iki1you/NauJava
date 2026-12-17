@@ -15,13 +15,16 @@ import org.springframework.http.server.ServletServerHttpResponse;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 
+/** Приведение ошибок JSON-ответов к формату ProblemDetail. */
 @RestControllerAdvice
 public class RestErrorResponseAdvice implements ResponseBodyAdvice<Object> {
+    /** Проверяет, использует ли ответ JSON-конвертер Jackson. */
     @Override
     public boolean supports(MethodParameter returnType, Class<? extends HttpMessageConverter<?>> converterType) {
         return JacksonJsonHttpMessageConverter.class.isAssignableFrom(converterType);
     }
 
+    /** Заменяет тело ошибочного JSON-ответа на безопасное описание ProblemDetail. */
     @Override
     public @Nullable Object beforeBodyWrite(@Nullable Object body, MethodParameter returnType,
             MediaType selectedContentType, Class<? extends HttpMessageConverter<?>> selectedConverterType,

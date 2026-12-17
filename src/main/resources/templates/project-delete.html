@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Удаление проекта</title>
+    <th:block th:replace="~{fragments :: styles}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navigation('projects')}"></header>
+<main class="container page-shell py-4 py-lg-5">
+    <nav aria-label="Хлебные крошки"><ol class="breadcrumb">
+        <li class="breadcrumb-item"><a th:href="@{/ui/projects}">Все проекты</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/ui/projects/{id}(id=${project.id})}" th:text="${project.name}"></a></li>
+        <li class="breadcrumb-item active" aria-current="page">Удаление</li>
+    </ol></nav>
+    <h1 class="page-title mb-4">Удаление проекта</h1>
+    <form class="card card-body form-card border-danger-subtle" th:action="@{/ui/projects/{id}/delete(id=${project.id})}" method="post">
+        <p class="fs-5 fw-semibold">Удалить проект «<span th:text="${project.name}"></span>»?</p>
+        <p class="text-secondary mb-4">Проект и его задачи будут скрыты из рабочих списков. Участники потеряют доступ к проекту.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-danger" type="submit">Подтвердить удаление</button>
+            <a class="btn btn-outline-secondary" th:href="@{/ui/projects/{id}(id=${project.id})}">Вернуться к проекту</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Создание проекта</title>
+    <th:block th:replace="~{fragments :: styles}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navigation('projects')}"></header>
+<main class="container page-shell py-4 py-lg-5">
+    <nav aria-label="Хлебные крошки"><ol class="breadcrumb">
+        <li class="breadcrumb-item"><a th:href="@{/ui/projects}">Все проекты</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Новый проект</li>
+    </ol></nav>
+    <div class="mb-4">
+        <h1 class="page-title">Создание проекта</h1>
+        <p class="page-subtitle">Добавьте название и описание. Вы станете руководителем проекта.</p>
+    </div>
+    <form class="card card-body form-card" th:action="@{/ui/projects}" th:object="${projectForm}" method="post">
+        <ul class="alert alert-danger validation-errors" role="alert" th:if="${#fields.hasErrors('*')}">
+            <li th:each="error : ${#fields.errors('*')}" th:text="${error}"></li>
+        </ul>
+        <div class="field">
+            <label class="form-label" for="name">Название</label>
+            <input class="form-control" id="name" type="text" th:field="*{name}" maxlength="255" required>
+        </div>
+        <div class="field">
+            <label class="form-label" for="description">Описание <span class="text-secondary fw-normal">(необязательно)</span></label>
+            <textarea class="form-control" id="description" th:field="*{description}" rows="4"></textarea>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            <button class="btn btn-primary" type="submit">Создать проект</button>
+            <a class="btn btn-outline-secondary" th:href="@{/ui/projects}">Отмена</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

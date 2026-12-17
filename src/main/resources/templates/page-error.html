@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ошибка</title>
+    <th:block th:replace="~{fragments :: styles}"></th:block>
+</head>
+<body>
+<main class="container page-shell py-4 py-lg-5">
+    <section class="card card-body form-card mx-auto mt-4 text-center py-5">
+        <span class="brand-mark mx-auto mb-4" aria-hidden="true">П</span>
+        <h1 class="page-title mb-3">Страница недоступна</h1>
+        <p class="text-secondary mb-4" role="alert" th:text="${message}"></p>
+        <div><a class="btn btn-primary" th:href="@{/ui/projects}">Вернуться к проектам</a></div>
+    </section>
+</main>
+</body>
+</html>
